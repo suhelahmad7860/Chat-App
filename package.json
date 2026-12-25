@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "npm install --include=dev --prefix back && npm install --include=dev --prefix front && npm run build --prefix front",
     "start": "npm start --prefix back"
