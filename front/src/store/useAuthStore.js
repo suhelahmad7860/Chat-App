@@ -83,22 +83,35 @@ export const useAuthStore = create((set, get) => ({
   },
 
   connectSocket: () => {
-    const { authUser } = get();
-    if (!authUser || get().socket?.connected) return;
+  const { authUser, socket } = get();
 
-    const socket = io(BASE_URL, {
-      query: {
-        userId: authUser._id,
-      },
-    });
-    socket.connect();
+  if (!authUser || socket?.connected) return;
 
-    set({ socket: socket });
+  const newSocket = io(BASE_URL, {
+    query: {
+      userId: authUser._id,
+    },
+    transports: ["websocket", "polling"],
+  });
 
-    socket.on("getOnlineUsers", (userIds) => {
-      set({ onlineUsers: userIds });
-    });
-  },
+  newSocket.on("connect", () => {
+    console.log("Socket connected:", newSocket.id);
+  });
+
+  newSocket.on("connect_error", (error) => {
+    console.error("Socket connection error:", error.message);
+  });
+
+  newSocket.on("disconnect", (reason) => {
+    console.log("Socket disconnected:", reason);
+  });
+
+  newSocket.on("getOnlineUsers", (userIds) => {
+    set({ onlineUsers: userIds });
+  });
+
+  set({ socket: newSocket });
+ },
   disconnectSocket: () => {
     if (get().socket?.connected) get().socket.disconnect();
   },
