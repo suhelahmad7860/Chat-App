@@ -34,7 +34,7 @@ export const useChatStore = create((set, get) => ({
     }
   },
   sendMessage: async (messageData) => {
-  const { selectedUser, messages, users } = get();
+  const { selectedUser } = get();
 
   try {
     const res = await axiosInstance.post(
@@ -42,17 +42,26 @@ export const useChatStore = create((set, get) => ({
       messageData
     );
 
-    set({
-      messages: [...messages, res.data],
-      users: [
+    set((state) => {
+      const updatedUsers = [
         selectedUser,
-        ...users.filter((user) => user._id !== selectedUser._id),
-      ],
+        ...state.users.filter(
+          (user) => user._id !== selectedUser._id
+        ),
+      ];
+
+      return {
+        messages: [...state.messages, res.data],
+        users: updatedUsers,
+      };
     });
+
   } catch (error) {
-    toast.error(error.response?.data?.message || "Failed to send message");
+    toast.error(
+      error.response?.data?.message || "Failed to send message"
+    );
   }
-  },
+},
 
   subscribeToMessages: () => {
   const socket = useAuthStore.getState().socket;
