@@ -9,7 +9,7 @@ export const useChatStore = create((set, get) => ({
   selectedUser: null,
   isUsersLoading: false,
   isMessagesLoading: false,
-
+  
   getUsers: async () => {
     set({ isUsersLoading: true });
     try {
