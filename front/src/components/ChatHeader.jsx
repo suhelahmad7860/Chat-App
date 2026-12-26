@@ -28,16 +28,14 @@ const ChatHeader = () => {
             <h3 className="font-medium">{selectedUser.fullName}</h3>
 
             <p className={`text-sm ${
-              isUserTyping
-                ? "text-success"
-                : "text-base-content/70"
-            }`}>
-              {isUserTyping
-                ? "typing..."
-                : isOnline
-                  ? "Online"
-                  : "Offline"}
-            </p>
+  isUserTyping ? "text-success" : "text-base-content/70"
+}`}>
+  {isUserTyping
+    ? "typing..."
+    : onlineUsers.includes(selectedUser._id)
+      ? "Online"
+      : "Offline"}
+</p>
           </div>
         </div>
 
