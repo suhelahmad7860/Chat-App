@@ -34,30 +34,57 @@ export const useChatStore = create((set, get) => ({
     }
   },
   sendMessage: async (messageData) => {
-    const { selectedUser, messages } = get();
-    try {
-      const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messageData);
-      set({ messages: [...messages, res.data] });
-    } catch (error) {
-      toast.error(error.response.data.message);
-    }
+  const { selectedUser, messages, users } = get();
+
+  try {
+    const res = await axiosInstance.post(
+      `/messages/send/${selectedUser._id}`,
+      messageData
+    );
+
+    set({
+      messages: [...messages, res.data],
+      users: [
+        selectedUser,
+        ...users.filter((user) => user._id !== selectedUser._id),
+      ],
+    });
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to send message");
+  }
   },
 
   subscribeToMessages: () => {
-    const { selectedUser } = get();
-    if (!selectedUser) return;
+  const socket = useAuthStore.getState().socket;
+  if (!socket) return;
 
-    const socket = useAuthStore.getState().socket;
+  socket.on("newMessage", (newMessage) => {
+    const { selectedUser, users, messages } = get();
 
-    socket.on("newMessage", (newMessage) => {
-      const isMessageSentFromSelectedUser = newMessage.senderId === selectedUser._id;
-      if (!isMessageSentFromSelectedUser) return;
+    const senderId = String(newMessage.senderId);
 
-      set({
-        messages: [...get().messages, newMessage],
-      });
+    const sender = users.find(
+      (user) => String(user._id) === senderId
+    );
+
+    const updatedUsers = sender
+      ? [
+          sender,
+          ...users.filter((user) => String(user._id) !== senderId),
+        ]
+      : users;
+
+    const isCurrentChat =
+      String(selectedUser?._id) === senderId;
+
+    set({
+      users: updatedUsers,
+      ...(isCurrentChat
+        ? { messages: [...messages, newMessage] }
+        : {}),
     });
-  },
+  });
+},
 
   unsubscribeFromMessages: () => {
     const socket = useAuthStore.getState().socket;
